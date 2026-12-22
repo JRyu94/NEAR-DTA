@@ -1,6 +1,6 @@
 # Document folds and transfer roles for Kd
 
-Run this program locally after curating the pairs as described in the input guide in Additional file 11. It assigns roles from metadata alone. It performs no data acquisition, cohort filtering, fitting or scoring. It rejects extra fields, including affinity values.
+Run this program locally after curating the pairs as described in the input guide in Additional file 1, section S11. It assigns roles from metadata alone. It performs no data acquisition, cohort filtering, fitting or scoring. It rejects extra fields, including affinity values.
 
 ## Input
 

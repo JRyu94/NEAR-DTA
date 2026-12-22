@@ -57,7 +57,7 @@ Table 1 groups the 112 inputs to the boosted tree by source. The implementation 
 | Same kinase | Blue | 38–51 and 80–93 | 28 | Drug |
 | Joint neighbors | Green | 108–111 | 4 | Joint |
 
-The source names refer to the partner held fixed. The Drug and Target experiments refer to the partner that varies. The five 14-column blocks are described in Supplementary Table S3 (Additional file 9).
+The source names refer to the partner held fixed. The Drug and Target experiments refer to the partner that varies. The five 14-column blocks are described in Supplementary Table S3 (Additional file 1, section S9).
 
 Rows of `features` have dtype float32. Feature numbers start at zero. The intervention table uses half-open slices.
 

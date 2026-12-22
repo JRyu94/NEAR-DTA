@@ -4,7 +4,7 @@ Run `partitions.py` on **private copies** of the source files to recover the ori
 
 ## Inputs and environment
 
-Use the source manifest in Additional file 11 (`data/inputs/inputs.csv`) and acquisition instructions in `data/inputs/DATA_SOURCES.md`. Save files as `relative_path` under one private directory. This script checks only the eight input files needed to reconstruct roles. Other source files in the manifest support response and provenance checks.
+Use the source manifest in Additional file 1, section S11 (`data/inputs/inputs.csv`) and acquisition instructions in `data/inputs/DATA_SOURCES.md`. Save files as `relative_path` under one private directory. This script checks only the eight input files needed to reconstruct roles. Other source files in the manifest support response and provenance checks.
 
 | Panel | Required manifest IDs |
 |---|---|

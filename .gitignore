@@ -5,6 +5,7 @@
 !.gitignore
 !README.md
 !NOTICE.md
+!LICENSE
 !SHA256SUMS
 !check_tables.py
 !code/**/*.py

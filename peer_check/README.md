@@ -1,13 +1,13 @@
 # NEAR-DTA paired error interval checks
 
-The checker reads the three Peer worksheets in Additional file 1. It compares the fixed NEAR-DTA results with eligible original comparators across Davis, KIBA and Metz. The four test settings in each panel are warm, cold-drug, cold-target and cold-both.
+The checker reads the three Peer worksheets in S01/Evaluation.xlsx of Additional file 1. It compares the fixed NEAR-DTA results with eligible original comparators across Davis, KIBA and Metz. The four test settings in each panel are warm, cold-drug, cold-target and cold-both.
 
 ## Workbook check
 
-Use Python 3.12.16 with NumPy 2.3.5 and openpyxl 3.1.5. From this directory, if Additional file 1 is next to the extracted folder, run
+Use Python 3.12.16 with NumPy 2.3.5 and openpyxl 3.1.5. From this directory, inside the extracted S11 directory, run
 
 ~~~sh
-python -B check_intervals.py "../../Additional file 1.xlsx"
+python -B check_intervals.py "../../S01/Evaluation.xlsx"
 ~~~
 
 The workbook alone supports a check of the comparison inventory, paired mean differences, adjusted interval arithmetic and signs in the leader summary. This mode does not regenerate the sampling distribution. The JSON reports whether resampling was performed.
@@ -17,7 +17,7 @@ The workbook alone supports a check of the comparison inventory, paired mean dif
 The author-side run used grouped error sums. These inputs are excluded from this folder because some groups contain one observation. The accompanying verification.json records the local check. Access to the underlying grouped errors or independently regenerated equivalents is required to repeat the Monte Carlo step.
 
 ~~~sh
-python -B check_intervals.py "../../Additional file 1.xlsx" --group-sums group_sums.npz --receipt my_check.json
+python -B check_intervals.py "../../S01/Evaluation.xlsx" --group-sums group_sums.npz --receipt my_check.json
 ~~~
 
 The checker also accepts an archive with a root-level group_sums.npz. It reads only that member. No training, prediction or model selection is performed.

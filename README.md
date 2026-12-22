@@ -7,7 +7,7 @@ A neighborhood tree uses 112 features computed from training observations, compo
 and protein features. The model combines those estimates with structural predictors.
 Validation data determine which later corrections to apply.
 
-This repository contains the Python implementation for the manuscript by **Donguk Ryu and Boreom Lee**. It includes the prepared-input training path, partition construction, five neighborhood interventions, scoring and the checks used for the paper. The Python files match Additional file 11. The study data, manuscripts and third-party model weights are distributed separately or must be obtained from the original providers.
+This repository contains the Python implementation for the manuscript by **Donguk Ryu and Boreom Lee**. It includes the prepared-input training path, partition construction, five neighborhood interventions, scoring and the checks used for the paper. Section S11 of Additional file 1 identifies the software snapshot for the paper. The study data, manuscripts and third-party model weights are distributed separately or must be obtained from the original providers.
 
 ## Try the model without study data
 
@@ -47,7 +47,7 @@ For KIBA, reproducing the reported fits also requires the original kernels and t
 
 ## Verify the manuscript results
 
-Extract the `data/` directory from Additional file 11 into the repository root. It contains aggregate results and input manifests. The repository excludes that directory from version control. From the root, run
+Extract the `data/` directory from S11 of Additional file 1 into the repository root. It contains aggregate results and input manifests. The repository excludes that directory from version control. From the root, run
 
 ```sh
 python -B check_tables.py data/results
@@ -57,12 +57,12 @@ python -B code/verify_extra.py
 
 The first command checks the comparison inventory for the twelve settings. The second verifies the data checksums and recomputes the grouped intervals for the feature interventions and partition sensitivity analysis. The third checks the external summaries and tie conventions.
 
-For direct table or interval checks, supply the manuscript and Additional file 1 at the paths below. The workbook check also requires openpyxl.
+For direct table or interval checks, supply the manuscript and S01/Evaluation.xlsx from Additional file 1 at the paths below. Use paths relative to S11 or adjust them for your checkout. The workbook check also requires openpyxl.
 
 ```sh
 python -m pip install openpyxl==3.1.5
 python -B check_tables.py data/results --docx NEAR-DTA_JCheminform.docx
-python -B peer_check/check_intervals.py "Additional file 1.xlsx"
+python -B peer_check/check_intervals.py "../S01/Evaluation.xlsx"
 ```
 
 The paper distinguishes 164 primary comparisons from 16 additional comparisons. The [paired error checker](peer_check/README.md) verifies the interval arithmetic for 160 primary comparisons with paired predictions. Repeating the sampling step requires separately obtained grouped errors.
@@ -73,3 +73,7 @@ The paper distinguishes 164 primary comparisons from 16 additional comparisons. 
 - [Protein kernels](protein/README.md) use prepared protein inputs. See the [ESM-2 checkpoint](https://huggingface.co/facebook/esm2_t33_650M_UR50D/tree/08e4846e537177426273712802403f7ba8261b6c) and [AlphaFold DB](https://alphafold.ebi.ac.uk/) for upstream resources.
 - [External roles](external/README.md) reconstruct document folds and transfer assignments from curated metadata. The original affinity records, feature caches, third-party training pipelines and individual test predictions are outside this repository.
 - [SHA256SUMS](SHA256SUMS) records the files in this revision. [Usage and attribution](NOTICE.md) describes their status.
+
+## License
+
+[MIT](LICENSE) for the authors’ own software. See [NOTICE.md](NOTICE.md) for the scope and exclusions.
