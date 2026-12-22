@@ -1,0 +1,23 @@
+# Start from an allowlist to keep assay records and model artifacts local.
+*
+!*/
+!.gitattributes
+!.gitignore
+!README.md
+!NOTICE.md
+!SHA256SUMS
+!check_tables.py
+!code/**/*.py
+!code/**/*.md
+!code/requirements.txt
+!code/requirements-engine.txt
+!code/engine/sources.csv
+!external/*.py
+!external/README.md
+!protein/*.py
+!protein/README.md
+!peer_check/*.py
+!peer_check/README.md
+data/
+.venv/
+__pycache__/
