@@ -1,0 +1,4 @@
+-r ../code/requirements-engine.txt
+transformers==4.57.6
+huggingface-hub==0.36.2
+safetensors==0.7.0

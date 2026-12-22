@@ -2,6 +2,8 @@ import numpy as np
 
 import torch
 
+from molecule_features import build_ligand_kernels
+
 COMPONENTS = (
     ("circular", "domain", 1, 1, .30),
     ("pharmacophore", "geometry", 1, 1, .30),
@@ -18,47 +20,6 @@ TARGET_MAIN = .25
 CG_TOLERANCE = 2.e-6
 
 CG_MAX_ITERATIONS = 500
-
-def _tanimoto(generator, molecules):
-    from rdkit import DataStructs
-    # Negligible storage for fingerprints; the output Gram is reused across folds.
-    fps = [generator.GetFingerprint(mol) for mol in molecules]
-    matrix = np.empty((len(fps), len(fps)), dtype=np.float32)
-    for i, fp in enumerate(fps):
-        row = DataStructs.BulkTanimotoSimilarity(fp, fps[:i+1])
-        matrix[i, :i+1] = row
-        matrix[:i+1, i] = row
-    return matrix
-
-def build_ligand_kernels(smiles):
-    """Return three structure-only float32 Grams in the supplied SMILES order."""
-    from rdkit import Chem
-    from rdkit.Chem import rdFingerprintGenerator as gen
-    molecules = [Chem.MolFromSmiles(str(s)) for s in smiles]
-    if not molecules or any(m is None or m.GetNumAtoms() == 0 for m in molecules):
-        raise ValueError("Expected nonempty RDKit-readable molecular structures")
-    circular_generators = (
-        (.65, gen.GetMorganGenerator(radius=2, includeChirality=True, fpSize=2048)),
-        (.35, gen.GetMorganGenerator(radius=3, includeChirality=True, fpSize=2048)),
-    )
-    pharmacophore_generators = (
-        (.55, gen.GetMorganGenerator(radius=2, atomInvariantsGenerator=gen.GetMorganFeatureAtomInvGen(),
-                                     includeChirality=True, fpSize=2048)),
-        (.45, gen.GetAtomPairGenerator(atomInvariantsGenerator=gen.GetMorganFeatureAtomInvGen(),
-                                      fpSize=2048, countSimulation=True)),
-    )
-    topology_generators = (
-        (.60, gen.GetRDKitFPGenerator(maxPath=6, useBondOrder=True, fpSize=2048)),
-        (.40, gen.GetAtomPairGenerator(includeChirality=True, fpSize=2048, countSimulation=True)),
-    )
-    output = {}
-    for name, generators in (("circular",circular_generators),("pharmacophore",pharmacophore_generators),
-                             ("topology",topology_generators)):
-        gram = sum(weight*_tanimoto(generator, molecules) for weight,generator in generators)
-        if not np.isfinite(gram).all() or not np.allclose(gram.diagonal(),1.):
-            raise ValueError(f"Invalid ligand self-similarity for {name}")
-        output[name] = gram.astype(np.float32, copy=False)
-    return output
 
 def _indexed_gram(raw, n, seen, device, center_target):
     source = torch.as_tensor(raw, dtype=torch.float64, device=device)

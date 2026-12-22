@@ -1,0 +1,4 @@
+# Isolated CPython 3.12 environment for the five 2D kernels only.
+numpy==1.26.4
+scipy==1.16.3
+rdkit==2024.3.5

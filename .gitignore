@@ -12,6 +12,10 @@
 !code/**/*.md
 !code/requirements.txt
 !code/requirements-engine.txt
+!code/requirements-ligands.txt
+!protein/structures.csv
+!protein/requirements-protein.txt
+!protein/*.md
 !code/engine/sources.csv
 !external/*.py
 !external/README.md

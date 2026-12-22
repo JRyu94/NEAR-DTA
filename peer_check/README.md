@@ -1,23 +1,23 @@
 # NEAR-DTA paired error interval checks
 
-The checker reads the three Peer worksheets in S01/Evaluation.xlsx of Additional file 1. It compares the fixed NEAR-DTA results with eligible original comparators across Davis, KIBA and Metz. The four test settings in each panel are warm, cold-drug, cold-target and cold-both.
+The checker reads the three Peer worksheets in the original analysis workbook Evaluation.xlsx. It compares the fixed NEAR-DTA results with eligible original comparators across Davis, KIBA and Metz. The four test settings in each panel are warm, cold-drug, cold-target and cold-both.
 
 ## Workbook check
 
-Use Python 3.12.16 with NumPy 2.3.5 and openpyxl 3.1.5. From this directory, inside the extracted S11 directory, run
+Use Python 3.12.16 with NumPy 2.3.5 and openpyxl 3.1.5. From this directory, adjust the example path to point to the local workbook and run
 
 ~~~sh
-python -B check_intervals.py "../../S01/Evaluation.xlsx"
+python -B check_intervals.py "../../work/Evaluation.xlsx"
 ~~~
 
 The workbook alone supports a check of the comparison inventory, paired mean differences, adjusted interval arithmetic and signs in the leader summary. This mode does not regenerate the sampling distribution. The JSON reports whether resampling was performed.
 
 ## Recompute from authorized grouped errors
 
-The author-side run used grouped error sums. These inputs are excluded from this folder because some groups contain one observation. The verification.json record in section S11 documents the full replay against the S01 workbook. Access to the underlying grouped errors or independently regenerated equivalents is required to repeat the Monte Carlo step.
+The author-side run used grouped error sums. These inputs are excluded from this folder because some groups contain one observation. Access to the underlying grouped errors or independently regenerated equivalents is required to repeat the Monte Carlo step.
 
 ~~~sh
-python -B check_intervals.py "../../S01/Evaluation.xlsx" --group-sums group_sums.npz --receipt my_check.json
+python -B check_intervals.py "../../work/Evaluation.xlsx" --group-sums group_sums.npz --receipt my_check.json
 ~~~
 
 The checker also accepts an archive with a root-level group_sums.npz. It reads only that member. No training, prediction or model selection is performed.
@@ -34,11 +34,11 @@ The analysis covers 160 paired comparisons × 2 losses × 3 grouping rules. Only
 
 ## Build the grouped matrices from paired predictions
 
-Run the following commands from S11 with a separate private input directory.
+Run the following commands from the repository root with a separate private input directory.
 
 ~~~sh
-python -B peer_check/aggregate.py ../S01/Evaluation.xlsx paired group_sums.npz
-python -B peer_check/check_intervals.py ../S01/Evaluation.xlsx --group-sums group_sums.npz
+python -B peer_check/aggregate.py ../work/Evaluation.xlsx paired group_sums.npz
+python -B peer_check/check_intervals.py ../work/Evaluation.xlsx --group-sums group_sums.npz
 ~~~
 
 The input directory contains 12 numeric archives named by lowercase panel and setting, such as davis_warm.npz and kiba_cold_both.npz. Each must represent the same ordered test pairs across all methods. Check the row IDs before exporting arrays. The keys are:

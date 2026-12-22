@@ -12,6 +12,7 @@ from pathlib import Path
 import numpy as np
 
 import partitions as part
+from study_io import save
 from verify_inputs import MANIFEST, verify
 
 
@@ -93,12 +94,6 @@ def arrays(indices, scores, cohort, mode):
         target[role+"_y"] = np.asarray([scores[k] for k in pairs], dtype=np.float64)
     labels.update(test_d=fit["test_d"], test_t=fit["test_t"])
     return fit, labels
-
-
-def save(path, **data):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("xb") as stream:
-        np.savez_compressed(stream, **data)
 
 
 def main():

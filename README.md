@@ -7,9 +7,22 @@ A neighborhood tree uses 112 features computed from training observations, compo
 and protein features. The model combines those estimates with structural predictors.
 Validation data determine which later corrections to apply.
 
-This repository contains the Python implementation for the manuscript by **Donguk Ryu and Boreom Lee**. It includes the prepared-input training path, partition construction, five neighborhood interventions, scoring and the checks used for the paper. Section S11 of Additional file 1 identifies the software snapshot for the paper. The study data, manuscripts and third-party model weights are distributed separately or must be obtained from the original providers.
+**Donguk Ryu and Boreom Lee**
 
-**Scope of reproduction.** You can test the implementation on synthetic data, reconstruct panel roles from the specified provider files and check published aggregates using Supplementary Information. Exact reproduction of the original fits also requires 31 study-specific numerical files, including precursor predictions. The authors retain these files pending redistribution clearance. Neither the public repository nor the supplement includes them. Original peer predictions and private grouped errors are also excluded.
+This repository includes the panel preparation, training and evaluation code for Davis, KIBA and Metz. It covers warm, cold-drug, cold-target and cold-both prediction. The [reproduction guide](code/REPRODUCE.md) starts from public source files and a fresh local working directory.
+
+## What can be rebuilt?
+
+| Step | Public code | Output stored locally |
+|---|---|---|
+| Retrieve and check inputs | [Downloader](code/fetch_inputs.py), [panel inventory](data/inputs/inputs.csv), [structure inventory](protein/structures.csv) | Source files, 1ATP, AlphaFold DB structures and frozen ESM-2 weights |
+| Assign training, validation and test roles | [Panel preparation](code/prepare_panel.py) | Ordered entities, four settings per panel and separate evaluation labels |
+| Compute chemical similarity | [Ligand kernels](code/ligand_rebuild.py) | Five matrices per panel |
+| Map pockets and encode proteins | [Structure preparation](protein/SOURCES.md), [protein kernels](code/protein_rebuild.py) | Four matrices per panel |
+| Train the KIBA geometry model | [Conformers](code/prepare_conformers.py), [precursor training](code/KIBA_PRECURSOR.md) | Four files of ordered validation and test predictions |
+| Fit and evaluate NEAR-DTA | [Assembly](code/assemble_study.py), [estimator](code/fit_prepared.py), [scoring](code/score.py) | Predictions, MSE, MAE, concordance index and R² |
+
+The 27 matrices and four KIBA prediction files are generated locally. The repository contains no study arrays, fitted weights or individual predictions. The original numerical artifacts stay private. New ESM representations and trained predictions can vary across systems. Each panel's `assembly.json` records differences from the historical content hashes. The checks in this repository do not establish that a fresh training run will recover every published score.
 
 ## Try the model without study data
 
@@ -18,6 +31,9 @@ Use a fresh CPython 3.13 environment. Install the [training dependencies](code/r
 ```sh
 python -m pip install -r code/requirements-engine.txt
 python -B protein/test_protein.py
+python -B protein/test_sources.py
+python -B code/kiba_precursor_test.py
+python -B code/ligand_test.py
 cd code
 python -B -m unittest discover -s tests -v
 python -B smoke.py
@@ -26,9 +42,22 @@ cd ..
 
 The smoke test creates a synthetic 40 × 40 panel in a temporary directory, fits the intact model and checks 250 predictions for shape and finiteness. It checks the software path only. The accuracy figures in the manuscript come from the study panels.
 
-## Reconstruct study inputs
+## Run from public inputs
 
-Use the [pinned input inventory](data/inputs/inputs.csv) and [source guide](data/inputs/DATA_SOURCES.md) to identify original files. The [reconstruction instructions](code/REPRODUCE.md) cover all three panels, the four exposure settings, the two masking decisions and the study-specific numerical inputs. The [Kd workflow](external/README.md) reconstructs the BindingDB cohort, linked-document folds and transfer roles from the verified archive and panel metadata. Access to raw data is subject to provider terms. Keep all nonpublic outputs outside the checkout.
+Use two isolated environments. The original 2D kernels used RDKit 2024.03.5. Roster construction and the KIBA conformers use RDKit 2025.09.6. The [setup guide](code/REPRODUCE.md#install-two-environments) includes Windows and Linux instructions.
+
+After installation, use the main Python 3.13 environment for the commands below. Replace `../ligands/bin/python` with the Python 3.12 executable from the ligand environment. Check each provider's terms before downloading. Keep the working directory outside the checkout.
+
+```sh
+python -B code/fetch_inputs.py ../work panels
+python -B code/fetch_inputs.py ../work structures
+python -B code/fetch_inputs.py ../work esm
+python -B code/run_panel.py ../work davis --ligand-python ../ligands/bin/python
+python -B code/run_panel.py ../work kiba  --ligand-python ../ligands/bin/python
+python -B code/run_panel.py ../work metz  --ligand-python ../ligands/bin/python
+```
+
+The first three commands download verified inputs. The last three **print** the plan. Append `--execute` to a panel command to run it. Each full panel run fits the intact model under four settings and three seeds. KIBA also runs four separate 200-epoch precursor fits. See [stage selection and resource use](code/REPRODUCE.md#run-the-study) before launching.
 
 ## Train and score on prepared inputs
 
@@ -48,37 +77,20 @@ The first command checks the inputs. The second writes a new prediction file. Th
 | Test setting | `warm`, `cold_drug`, `cold_target`, `cold_both` |
 | Model or intervention | `intact`, `drug`, `target`, `joint`, `pocket`, `mean` |
 
-The optional --masking flag selects pair, feature, error or both for the intact model. See the [masking experiment](code/REPRODUCE.md) before running these controls.
+The optional `--masking` flag selects pair, feature, error or both for the intact model. See the [masking experiment](code/REPRODUCE.md) before running these controls.
 
 Use the [partition guide](code/PARTITIONS.md) to reconstruct the study indices from local provider files. The [neighborhood guide](code/NEIGHBORHOOD.md) explains how each intervention modifies the inputs. The [refinement guide](code/REFINEMENT.md) describes the validation decisions.
-For KIBA, reproducing the reported fits also requires the original kernels and the split-specific predictions from the preceding geometry model. This repository does not regenerate those predictions.
 
-## Verify the manuscript results
+## Scope of result checks
 
-Run these checks inside the extracted S11 directory of Additional file 1, or copy its `data/` directory into this repository root. It contains aggregate results and input manifests. Only source manifests and acquisition notes are versioned in data/inputs. From the root, run
+Use [score.py](code/score.py) for predictions generated by this workflow. The historical comparison and interval checkers in [check_tables.py](check_tables.py), [verify_results.py](code/verify_results.py), [verify_extra.py](code/verify_extra.py) and [peer_check](peer_check/README.md) require separate analysis exports. A formatted supplement alone cannot supply their machine-readable inputs. The checkers do not retrain third-party comparators.
 
-```sh
-python -B check_tables.py data/results
-python -B code/verify_results.py data --intervals
-python -B code/verify_extra.py
-```
+The [BindingDB Kd workflow](external/README.md) reconstructs cohort selection, linked-document folds and transfer roles. It is separate from the three-panel training workflow.
 
-The first command checks the comparison inventory for the twelve settings. The second verifies the data checksums and recomputes the grouped intervals for the feature interventions and partition sensitivity analysis. The third checks the external summaries and tie conventions.
-
-For direct table or interval checks, supply the manuscript and S01/Evaluation.xlsx from Additional file 1 at the paths below. Use paths relative to S11 or adjust them for your checkout. The workbook check also requires openpyxl.
-
-```sh
-python -m pip install openpyxl==3.1.5
-python -B check_tables.py data/results --docx NEAR-DTA_JCheminform.docx
-python -B peer_check/check_intervals.py "../S01/Evaluation.xlsx"
-```
-
-The paper distinguishes 164 primary comparisons from 16 additional comparisons. The [paired error checker](peer_check/README.md) verifies the interval arithmetic for 160 primary comparisons with paired predictions. With authorized predictions or loss differences you can build the grouped inputs using [aggregate.py](peer_check/aggregate.py). The paper uses 36 families of paired bootstrap draws. The full replay needs the group sums or the original predictions.
-
-## Scope and sources
+## Further reading
 
 - [Model code](code/README.md) maps the main operations to their entry points.
-- [Protein kernels](protein/README.md) use prepared protein inputs. See the [ESM-2 checkpoint](https://huggingface.co/facebook/esm2_t33_650M_UR50D/tree/08e4846e537177426273712802403f7ba8261b6c) and [AlphaFold DB](https://alphafold.ebi.ac.uk/) for upstream resources.
+- [Protein kernels](protein/README.md) use locally prepared protein inputs. See the [ESM-2 checkpoint](https://huggingface.co/facebook/esm2_t33_650M_UR50D/tree/08e4846e537177426273712802403f7ba8261b6c) and [AlphaFold DB](https://alphafold.ebi.ac.uk/) for upstream resources.
 - [External roles](external/README.md) reconstruct document folds and transfer assignments from curated metadata. The original affinity records, third-party training pipelines and individual test predictions are outside this code repository.
 - [SHA256SUMS](SHA256SUMS) records the files in this revision. [Usage and attribution](NOTICE.md) describes their status.
 

@@ -1,6 +1,8 @@
 # NEAR-DTA protein features
 
-This module computes three target kernels from prepared protein inputs. It runs on CPU, reads no affinities and trains no models. It does not download weights, infer ATP-site membership, map PDB chains or decide which assay constructs qualify for a mapped pocket. Supply those inputs separately and record the sources and checksums for each target. Do not treat a proxy as a measured structure.
+For the study workflow start with [source preparation](SOURCES.md). It maps the public structures, encodes the sequences and writes local tensor records. Then use [protein_rebuild.py](../code/protein_rebuild.py) for all four protein features, including the panel-specific KIBA calculations.
+
+The standalone code below computes three kernels on CPU from prepared protein records. It reads no affinity labels. The caller supplies mapped pocket membership and residue inputs.
 
 ## Run
 

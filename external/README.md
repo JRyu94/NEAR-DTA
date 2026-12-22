@@ -11,7 +11,7 @@ python -B external/external_roles.py curated/kd.jsonl curated/roles --davis cura
 
 The first command checks the raw ZIP SHA-256, builds the union of panel identities from the original roles, screens full keys and linked documents, then aggregates exact positive Kd observations in pKd units. Ki contributes to identity checks and the document graph only. No Ki value supplies a label. The expected 28,590 observations yield 20,867 pairs. The complete private row digest must match before the program writes the two metadata files. Keep all these outputs local. The second command uses only the metadata. The paper reports the partial assay mapping check separately.
 
-These tools reconstruct the cohort, five document folds and bidirectional transfer roles. They do not fit the external predictors, regenerate the third-party benchmark models or distribute assay records. See section S11 of Additional file 1 for the aggregate external results and score checks.
+These tools reconstruct the cohort, five document folds and bidirectional transfer roles. They do not fit the external predictors, regenerate the third-party benchmark models or distribute assay records. The external score checker requires the corresponding machine-readable aggregate exports.
 
 ## Using the role builder on previously curated metadata
 
