@@ -5,6 +5,8 @@ The [repository guide](../README.md) gives a CPU test and the full list of requi
 | Step | Code and documentation |
 |---|---|
 | Reconstruct splits | [partitions.py](partitions.py) and the [source requirements](PARTITIONS.md) |
+| Prepare training responses, separate evaluation files and reference kernels | [Reproduction guide](REPRODUCE.md), [prepare_panel.py](prepare_panel.py) and [assemble_study.py](assemble_study.py) |
+| Compare the two internal exposure masks | [Masking experiment](REPRODUCE.md#fit-the-model-and-the-four-masking-conditions) and [permutations](near_dta/masking.py) |
 | Build kernel inputs | [build_features.py](build_features.py) and [protein features](../protein/README.md) |
 | Compute the 112 training-panel features | [near_dta/neighborhood.py](near_dta/neighborhood.py) and [five interventions](NEIGHBORHOOD.md) |
 | Fit the ensemble and apply validation rules | [fit_prepared.py](fit_prepared.py), [array schema](PREPARED.md) and [refinement](REFINEMENT.md) |

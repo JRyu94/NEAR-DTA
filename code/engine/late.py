@@ -57,7 +57,7 @@ def _to_joint(desc, roles, mode, base, device):
         hashes={str(i): _digest(a) for i, a in enumerate(
             (previous, v1, v2["prediction"], v3, v4["selected"]))})
 
-def _oof(desc, train, mask, mode, device):
+def _oof(desc, train, mask, mode, device, pair_control=False):
     # prepare_incumbent_replay_roles.py indexes outer TRAIN in caller order.
     di = {x: i for i, x in enumerate(desc['drugs'])}
     ti = {x: i for i, x in enumerate(desc['targets'])}
@@ -78,8 +78,11 @@ def _oof(desc, train, mask, mode, device):
     out = np.full(len(d), np.nan)
     audit = []
     refit = desc['v0_refit']
-    for i in range(len(permitted)):
-        ids = replay.internal_roles(mode, i, d, t, permitted, fold)
+    episodes = [replay.internal_roles(mode, i, d, t, permitted, fold) for i in range(len(permitted))]
+    if pair_control:
+        from near_dta.masking import pair_replay
+        episodes = pair_replay(episodes, len(d))
+    for ids in episodes:
         pseudo, record = replay.role_audit(train, ids)
         _, v, held, _ = ids
         audit.append(record)
@@ -87,14 +90,14 @@ def _oof(desc, train, mask, mode, device):
             record['excluded'] = 'No matching held rows'
             continue
         try:
-            roles = ep.data_roles(desc, pseudo, mode)
+            roles = ep.data_roles(desc, pseudo, mode, internal_pair_control=pair_control)
             if mode == 'warm':
                 inner_folds = [len(q[0]) for _,q in ep.residual.folds(
                     roles[1], mode, desc['drugs'], desc['targets'])]
                 if not inner_folds:
                     record['excluded'] = 'No doubly exposed inner pair for the residual refit'
                     continue
-            pred0 = refit(desc, pseudo, mode, device)
+            pred0 = refit(desc, pseudo, mode, device, internal_pair_control=pair_control)
             pred, stages = _to_joint(desc, roles, mode, pred0, device)
         except ValueError as exc:
             if str(exc) not in UNESTIMABLE:

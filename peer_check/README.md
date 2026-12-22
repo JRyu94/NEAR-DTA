@@ -14,7 +14,7 @@ The workbook alone supports a check of the comparison inventory, paired mean dif
 
 ## Recompute from authorized grouped errors
 
-The author-side run used grouped error sums. These inputs are excluded from this folder because some groups contain one observation. The accompanying verification.json records the local check. Access to the underlying grouped errors or independently regenerated equivalents is required to repeat the Monte Carlo step.
+The author-side run used grouped error sums. These inputs are excluded from this folder because some groups contain one observation. The verification.json record in section S11 documents the full replay against the S01 workbook. Access to the underlying grouped errors or independently regenerated equivalents is required to repeat the Monte Carlo step.
 
 ~~~sh
 python -B check_intervals.py "../../S01/Evaluation.xlsx" --group-sums group_sums.npz --receipt my_check.json
@@ -31,3 +31,20 @@ Column one contains the count of pairs in each group. Subsequent columns alterna
 The replay draws groups with replacement 100,000 times per matrix, using NumPy SeedSequence with the values 20261220 and the two matrix indices. All columns share each draw. Dividing by the resampled number of observations gives each error contrast. Pointwise intervals use the 2.5th and 97.5th percentiles. For simultaneous limits, the algorithm first scales each centered contrast by its own bootstrap standard deviation. Within each family it uses the 1 − 0.05/36 quantile of the per-draw absolute maximum across scaled contrasts. The checker compares the effect, both sets of limits, standard error and critical value against the worksheet. Absolute tolerance is 2 × 10⁻¹⁰ and relative tolerance is 10⁻¹⁰.
 
 The analysis covers 160 paired comparisons × 2 losses × 3 grouping rules. Only aggregate scores were available for the four primary KANPM-DTA comparisons on Davis. The eight later comparisons and eight recovered KANPM-DTA comparisons on KIBA and Metz are descriptive. They enter the expanded rankings and the Peer errors sheet. The 960 primary intervals retain the original comparison set. Groupings with fewer than 20 groups are also descriptive. The intervals condition on fixed predictions, splits and comparison choices. They do not include uncertainty from retraining or model development.
+
+## Build the grouped matrices from paired predictions
+
+Run the following commands from S11 with a separate private input directory.
+
+~~~sh
+python -B peer_check/aggregate.py ../S01/Evaluation.xlsx paired group_sums.npz
+python -B peer_check/check_intervals.py ../S01/Evaluation.xlsx --group-sums group_sums.npz
+~~~
+
+The input directory contains 12 numeric archives named by lowercase panel and setting, such as davis_warm.npz and kiba_cold_both.npz. Each must represent the same ordered test pairs across all methods. Check the row IDs before exporting arrays. The keys are:
+
+- models, a Unicode vector of paired comparator names in alphabetic order, matching the workbook exactly
+- connectivity, scaffold and sequence, integer or Unicode group vectors, one entry per test pair
+- y, a vector of the test outcomes, near, a matrix of predictions with pairs as rows and fits as columns, and peer_0 through peer_N in models order, each a vector or a matrix with the same row order
+
+If differences have already been computed, replace the responses and predictions with deltas, a pairs-by-2K matrix of loss differences for K methods in the specified order. The group builder checks counts and method names. To reproduce the exact sampling stream use the original group order. The prediction files and the new group sums must remain outside the repository because a singleton group can reveal an individual contrast.

@@ -1,8 +1,21 @@
-# Document folds and transfer roles for Kd
+# Rebuild the Kd cohort and assign external roles
 
-Run this program locally after curating the pairs as described in the input guide in Additional file 1, section S11. It assigns roles from metadata alone. It performs no data acquisition, cohort filtering, fitting or scoring. It rejects extra fields, including affinity values.
+## From the October 2026 source archive
 
-## Input
+Use the three original panels from [the input reconstruction guide](../code/REPRODUCE.md). Preserve the relative paths in [inputs.csv](../data/inputs/inputs.csv). The study used a separate RDKit 2026.09.1 environment for Kd curation. Keep this separate from the training environment. The commands assume a fresh private output directory and run from the checkout root.
+
+~~~sh
+python -B external/curate_kd.py sources/BindingDB/BindingDB_All_202610_tsv.zip prepared curated
+python -B external/external_roles.py curated/kd.jsonl curated/roles --davis curated/davis.jsonl
+~~~
+
+The first command checks the raw ZIP SHA-256, builds the union of panel identities from the original roles, screens full keys and linked documents, then aggregates exact positive Kd observations in pKd units. Ki contributes to identity checks and the document graph only. No Ki value supplies a label. The expected 28,590 observations yield 20,867 pairs. The complete private row digest must match before the program writes the two metadata files. Keep all these outputs local. The second command uses only the metadata. The paper reports the partial assay mapping check separately.
+
+These tools reconstruct the cohort, five document folds and bidirectional transfer roles. They do not fit the external predictors, regenerate the third-party benchmark models or distribute assay records. See section S11 of Additional file 1 for the aggregate external results and score checks.
+
+## Using the role builder on previously curated metadata
+
+### Input
 
 Use UTF-8 JSON Lines, one JSON object per distinct compound–sequence pair. Prepare the following fields exactly.
 
@@ -10,9 +23,9 @@ Use UTF-8 JSON Lines, one JSON object per distinct compound–sequence pair. Pre
 * BindingDB Kd also requires `docs`, a nonempty list of normalized strings prefixed with `doi:`, `pmid:` or `patent:`. Keep every linked identifier on a pooled pair. Case and punctuation affect the fold hash. Use the retained panel after the identity, provenance and overlap filters. Sort rows by connectivity and then by sequence to recover study row numbers.
 * Davis also requires `role`, one of `train`, `valid` or `test` from the original curated Davis warm split. Include all three subsets. Keep the original within-role order if comparing against a stored query vector.
 
-## Commands
+### Commands
 
-Document folds require Python 3.9 or later and the standard library. Bidirectional transfer also uses NumPy and SciPy. The reference checks used NumPy 2.3.3 and SciPy 1.18.1. Choose a new output directory for each run.
+Document folds require Python 3.9 or later and the standard library. Bidirectional transfer also uses NumPy and SciPy. The reference checks used NumPy 2.3.3 and SciPy 1.18.1. Choose a new output directory for each run. From the external directory run the following commands.
 
 ```sh
 python external_roles.py kd.jsonl roles_document

@@ -1,5 +1,7 @@
 # Training and scoring with prepared panel inputs
 
+The [reproduction guide](REPRODUCE.md) covers source verification, label preparation, import of the study-derived numeric files and the four internal masking conditions. Its commands start at the repository root.
+
 Run from the code directory with the packages in requirements-engine.txt. Each fit uses its own process on CPU. The optional output argument starts a fit. Without it the driver only checks the arrays.
 
 ~~~sh

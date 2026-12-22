@@ -84,7 +84,7 @@ def folds(train_mask, kind, drug_ids, target_ids):
 def _hash_mask(mask):
     return hashlib.sha256(np.packbits(mask.ravel()).tobytes()).hexdigest()
 
-def crossfit(y, train_mask, kind, drug_ids, target_ids, predictor):
+def crossfit(y, train_mask, kind, drug_ids, target_ids, predictor, *, pair_control=False):
     """Return [D,T] OOF predictions and an audit; non-eligible cells remain NaN.
 
     predictor(inner_y, inner_mask, held_idx) must return forecasts in held_idx
@@ -96,7 +96,11 @@ def crossfit(y, train_mask, kind, drug_ids, target_ids, predictor):
         raise ValueError("Invalid TRAIN affinities")
     oof = np.full(outer.shape, np.nan)
     receipts = []
-    for j,(inner,idx) in enumerate(folds(outer,kind,drug_ids,target_ids)):
+    episodes = folds(outer,kind,drug_ids,target_ids)
+    if pair_control:
+        from near_dta.masking import pair_episodes
+        episodes = pair_episodes(episodes, outer, 18022026)
+    for j,(inner,idx) in enumerate(episodes):
         inner_y = np.full(outer.shape,np.nan)
         inner_y[inner] = y[inner]
         if np.isfinite(oof[idx]).any() or np.isfinite(inner_y[idx]).any():

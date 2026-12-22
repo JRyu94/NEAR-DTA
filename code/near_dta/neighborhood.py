@@ -6,6 +6,7 @@ from sklearn.ensemble import HistGradientBoostingRegressor
 from threadpoolctl import threadpool_limits
 
 from ._features import features as _features
+from .masking import pair_episodes
 
 
 MODES = ("warm", "cold_drug", "cold_target", "cold_both")
@@ -96,9 +97,12 @@ def training_episodes(mask, kind):
         yield support, (rows[take], cols[take])
 
 
-def _matrices(kd, kt, y, mask, idx, kind):
+def _matrices(kd, kt, y, mask, idx, kind, pair_control=False):
     xx, yy = [], []
-    for support, q in training_episodes(mask, kind):
+    episodes = training_episodes(mask, kind)
+    if pair_control:
+        episodes = pair_episodes(episodes, mask, 18012026)
+    for support, q in episodes:
         xx.append(_features(kd, kt, y, support, q))
         yy.append(y[q])
     labels = np.concatenate(yy)
@@ -120,11 +124,11 @@ def _fit(x, labels, query, seed):
     return reg.predict(query)
 
 
-def fit_predict(kd, kt, y, mask, idx, kind, *, seed=20261204):
+def fit_predict(kd, kt, y, mask, idx, kind, *, seed=20261204, pair_control=False):
     """Fit the intact tree and predict responses in the supplied query order."""
     with threadpool_limits(limits=1):
         args = _inputs(kd, kt, y, mask, idx)
-        return _fit(*_matrices(*args, kind), seed)
+        return _fit(*_matrices(*args, kind, pair_control), seed)
 
 
 def fit_variants(kd, kt, y, mask, idx, kind, *, seed=20261204):

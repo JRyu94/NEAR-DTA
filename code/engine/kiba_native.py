@@ -20,7 +20,7 @@ def _chemical(io_model, chem, y, mask, idx, device):
             sim[t == j] = chem["morgan"][np.ix_(d[t == j], observed)].max(1)
     return np.column_stack([preds[k][idx] for k in io_model.ARMS]), sim
 
-def native_compute(ep, desc, split, mode, device, bank, legacy):
+def native_compute(ep, desc, split, mode, device, bank, legacy, *, pair_control=False):
     """Native KIBA anchor, direct prediction, masked refits and weights."""
     from fit_pocket_residual import projection
     _check(mode == legacy["mode"], "geometry split")
@@ -95,7 +95,8 @@ def native_compute(ep, desc, split, mode, device, bank, legacy):
         omitted.append([float(f(mass[:h])) for f in (np.min, np.mean, np.max)])
         return estimate[:h]
 
-    oof, audit = ep.residual.crossfit(y, mask, mode, desc["drugs"], desc["targets"], refit)
+    oof, audit = ep.residual.crossfit(y, mask, mode, desc["drugs"], desc["targets"], refit,
+                                     pair_control=pair_control)
     _check(len(audit["folds"]) == (4 if mode == "cold_both" else 2), "OOF fold count")
     audit.update(geometry_excluded_min_mean_max=omitted, geometry_checkpoint=legacy["checkpoint"],
                  native_split=legacy["split_sha256"], supervised_predecessor=True,

@@ -21,6 +21,7 @@ import fit_joint_kernel_completion
 import kiba_native
 import late
 from near_dta import neighborhood as nb
+from near_dta.masking import SETTINGS, policies
 import panel_neighbors
 import residual_panel
 import run_residual_readout
@@ -97,7 +98,7 @@ def load(path, dataset, mode):
     return d,split,legacy,z
 
 
-def configure(seed,arm,dataset):
+def configure(seed,arm,dataset,*,pair_features=False):
     random.seed(seed)
     np.random.seed(seed)
     torch.manual_seed(seed)
@@ -120,19 +121,20 @@ def configure(seed,arm,dataset):
     tail_specificity.decision = safe
     def component(*args):
         if arm=='intact':
-            return nb.fit_predict(*args,seed=seed)
+            return nb.fit_predict(*args,seed=seed,pair_control=pair_features)
         return nb.fit_variants(*args,seed=seed)[arm]
     panel_neighbors.fit_predict = component
 
 
-def fit(desc,split,legacy,dataset,mode):
+def fit(desc,split,legacy,dataset,mode,*,pair_errors=False):
     oof = None
     records = []
-    def first(d,s,m,device):
+    def first(d,s,m,device,*,internal_pair_control=False):
         nonlocal oof
-        y,mask,q,v,_,t = ep.data_roles(d,s,m)
+        y,mask,q,v,_,t = ep.data_roles(d,s,m,internal_pair_control=internal_pair_control)
         if dataset=='kiba':
-            B,direct,oof,weights = kiba_native.native_compute(ep,d,s,m,device,ep.panel.base_predictions,legacy)
+            B,direct,oof,weights = kiba_native.native_compute(
+                ep,d,s,m,device,ep.panel.base_predictions,legacy,pair_control=pair_errors)
         else:
             kt = {k:d[k] for k in ('domain','pocket')}
             vals = ep.panel.base_predictions(d['kd'],kt,y,mask,q,m)
@@ -154,7 +156,7 @@ def fit(desc,split,legacy,dataset,mode):
         anchor = oof[tuple(idx.T)]
     else:
         desc['v0_refit'] = first
-        idx,anchor,_ = late._oof(desc,split['train'],mask,mode,'cpu')
+        idx,anchor,_ = late._oof(desc,split['train'],mask,mode,'cpu',pair_control=pair_errors)
     if not len(idx) or not mask[tuple(idx.T)].all():
         raise ValueError('Invalid refit targets')
     chem = fit_joint_kernel_completion.chemical_kernel(desc)
@@ -171,22 +173,25 @@ def main():
     p.add_argument('mode',choices=nb.MODES)
     p.add_argument('input',type=Path)
     p.add_argument('--arm',choices=nb.ARMS,default='intact')
+    p.add_argument('--masking',choices=SETTINGS,default='both',
+                   help='Stages matching the exposure. Pair is the size-matched control.')
     p.add_argument('--seed',choices=nb.SEEDS,default=nb.SEEDS[0],type=int)
     p.add_argument('--output',type=Path,help='If omitted only validate the inputs.')
     args = p.parse_args()
+    pf, pe = policies(args.mode, args.arm, args.masking)
     d,s,legacy,z = load(args.input,args.dataset,args.mode)
     print({k:len(v) for k,v in s.items()},flush=True)
     if args.output:
         if args.output.exists():
             raise FileExistsError(args.output)
-        configure(args.seed,args.arm,args.dataset)
+        configure(args.seed,args.arm,args.dataset,pair_features=pf)
         with threadpool_limits(limits=1):
-            out = fit(d,s,legacy,args.dataset,args.mode)
+            out = fit(d,s,legacy,args.dataset,args.mode,pair_errors=pe)
         with args.output.open('xb') as f:
             np.savez_compressed(f,**out,test_d=z['test_d'],test_t=z['test_t'],
-                                seed=args.seed,arm=args.arm,dataset=args.dataset,mode=args.mode)
+                                seed=args.seed,arm=args.arm,dataset=args.dataset,mode=args.mode,
+                                masking=args.masking)
 
 
 if __name__=='__main__':
     main()
-

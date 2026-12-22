@@ -19,6 +19,10 @@
 !protein/README.md
 !peer_check/*.py
 !peer_check/README.md
-data/
+/data/*
+!/data/inputs/
+!/data/inputs/DATA_SOURCES.md
+!/data/inputs/inputs.csv
+!/data/inputs/kd_source_counts.csv
 .venv/
 __pycache__/
